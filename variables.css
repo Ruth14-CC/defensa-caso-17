@@ -1,0 +1,36 @@
+:root {
+  /* Fondo multicolor vibrante (nada de blanco plano) */
+  --bg-gradient: linear-gradient(135deg, #E0E7FF 0%, #F3E8FF 28%, #FCE7F3 58%, #CFFAFE 100%);
+  --glass-bg: rgba(255, 255, 255, 0.80);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.72);
+
+  /* Texto de alto contraste para proyector */
+  --text-main: #0F172A;
+  --text-muted: #475569;
+
+  /* Paleta multicolor llamativa */
+  --c-violet: #7C3AED;
+  --c-magenta: #DB2777;
+  --c-cyan: #0891B2;
+  --c-blue: #2563EB;      /* Capacitación Comercial (x) */
+  --c-emerald: #059669;   /* Tecnología (y) */
+  --c-amber: #D97706;     /* Óptimo y λ* */
+  --c-coral: #E11D48;     /* Restricción y alertas */
+
+  /* Gradientes de acento */
+  --grad-hero: linear-gradient(135deg, #4F46E5 0%, #9333EA 48%, #EC4899 100%);
+  --grad-x: linear-gradient(135deg, #2563EB, #06B6D4);
+  --grad-y: linear-gradient(135deg, #059669, #14B8A6);
+  --grad-opt: linear-gradient(135deg, #F59E0B, #EC4899);
+  --grad-violet: linear-gradient(135deg, #7C3AED, #2563EB);
+
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --shadow-card: 0 10px 30px rgba(79, 70, 229, 0.10);
+  --shadow-hover: 0 14px 36px rgba(124, 58, 237, 0.16);
+  --transition: all 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}

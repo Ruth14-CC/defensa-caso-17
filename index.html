@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caso 17 · Optimización de Presupuesto | Cálculo II</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <script defer src="js/math-engine.js"></script>
+  <script defer src="js/steppers.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">CASO 17</span>
+      <span>Cálculo II · UNIFRANZ</span>
+    </div>
+    <nav class="nav-tabs" aria-label="Navegación de la defensa">
+      <button class="tab-btn active" data-turn="1">1. Contexto</button>
+      <button class="tab-btn" data-turn="2">2. Derivadas &amp; Lagrange</button>
+      <button class="tab-btn" data-turn="3">3. Sistema &amp; Hessiano</button>
+      <button class="tab-btn" data-turn="4">4. Visor GeoGebra 3D</button>
+      <button class="tab-btn" data-turn="5">5. Propuesta &amp; Cierre</button>
+    </nav>
+    <button id="btn-fullscreen" class="btn btn-sm">⛶ Pantalla Completa</button>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== 1. CONTEXTO ==================== -->
+    <section class="turn-section active" data-turn="1">
+      <div class="hero-banner">
+        <div class="uni">UNIVERSIDAD PRIVADA FRANZ TAMAYO · INGENIERÍA DE SISTEMAS · CÁLCULO II</div>
+        <h2>Asignación Óptima de Presupuesto entre Dos Departamentos</h2>
+        <div class="team-chips">
+          <span class="chip">Pedro Blanco Choque</span>
+          <span class="chip">Ruth Condori Callizaya</span>
+          <span class="chip">Patrick Mijael Gonzales Condori</span>
+          <span class="chip">Samuel Lopez Roque</span>
+          <span class="chip">Alex Leonel Nina Alanoca</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-accent-violet">
+          <h2>El Problema (M = 120)</h2>
+          <div class="grid-3">
+            <div class="kpi-card bg-x">
+              <div class="kpi-title">Comercial (x)</div>
+              <div class="kpi-val tag-x">30√x</div>
+              <div class="kpi-sub">x &gt; 0</div>
+            </div>
+            <div class="kpi-card bg-y">
+              <div class="kpi-title">Tecnología (y)</div>
+              <div class="kpi-val tag-y">40√y</div>
+              <div class="kpi-sub">y &gt; 0</div>
+            </div>
+            <div class="kpi-card bg-opt">
+              <div class="kpi-title">Restricción</div>
+              <div class="kpi-val tag-alert">x + y = 120</div>
+              <div class="kpi-sub">Fondo fijo</div>
+            </div>
+          </div>
+
+          <h3 class="mt-15">Objetivos del Estudio</h3>
+          <div class="pill-list">
+            <div class="pill-item"><span class="pill-num">G</span> Optimizar las 120 unidades entre comercial y tecnología maximizando el beneficio.</div>
+            <div class="pill-item"><span class="pill-num">1</span> Identificar variables x, y, B(x,y) y restricción.</div>
+            <div class="pill-item"><span class="pill-num">2</span> Formular el modelo multivariable no lineal.</div>
+            <div class="pill-item"><span class="pill-num">3</span> Aplicar derivadas parciales (beneficio marginal).</div>
+            <div class="pill-item"><span class="pill-num">4</span> Optimizar con Lagrange y validar con Hessiano.</div>
+            <div class="pill-item"><span class="pill-num">5</span> Interpretar resultados y precio sombra (λ*).</div>
+          </div>
+        </div>
+
+        <div class="card card-accent-magenta">
+          <h2>Reto Intuitivo (Sin Cálculo)</h2>
+          <div class="btn-group">
+            <button id="btn-mini-50" class="btn btn-primary btn-sm">50% / 50%</button>
+            <button id="btn-mini-tech" class="btn btn-emerald btn-sm">Extremo Tecnología</button>
+          </div>
+
+          <input id="mini-slider" type="range" min="0.5" max="119.5" step="0.5" value="60" />
+
+          <div class="grid-3 mt-1">
+            <div class="kpi-card bg-x">
+              <div class="kpi-title">x</div>
+              <div id="mini-x" class="kpi-val tag-x">60.0</div>
+            </div>
+            <div class="kpi-card bg-y">
+              <div class="kpi-title">y</div>
+              <div id="mini-y" class="kpi-val tag-y">60.0</div>
+            </div>
+            <div class="kpi-card bg-opt">
+              <div class="kpi-title">B(x,y)</div>
+              <div id="mini-b" class="kpi-val tag-opt">542.22</div>
+            </div>
+          </div>
+
+          <div id="mini-feedback" class="status-banner status-warn"></div>
+
+          <h3 class="mt-15">Herramientas del Modelo</h3>
+          <div class="grid-3">
+            <div class="kpi-card bg-x"><div class="kpi-title tag-x">Derivadas</div><div class="kpi-sub">BMg_x y BMg_y</div></div>
+            <div class="kpi-card bg-opt"><div class="kpi-title tag-opt">Lagrange</div><div class="kpi-sub">Óptimo y λ*</div></div>
+            <div class="kpi-card bg-y"><div class="kpi-title tag-y">Hessiano</div><div class="kpi-sub">Máximo global</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. DERIVADAS Y LAGRANGE ==================== -->
+    <section class="turn-section" data-turn="2">
+      <div class="turn-header">
+        <div>
+          <span class="turn-pill">Sección 2 · Derivación y Lagrange</span>
+          <h1>Derivadas Parciales de 1.er Orden</h1>
+        </div>
+        <span class="chip" style="background: var(--grad-violet);">Ruth Condori Callizaya</span>
+      </div>
+
+      <div class="card card-accent-violet">
+        <div id="static-model-eq" class="math-display"></div>
+      </div>
+
+      <div class="grid-aside mt-15">
+        <div class="card card-accent-x">
+          <h2>Pizarra Paso a Paso</h2>
+          <div class="btn-group">
+            <button id="btn-var-x" class="btn btn-primary">∂B / ∂x</button>
+            <button id="btn-var-y" class="btn">∂B / ∂y</button>
+            <button id="btn-deriv-prev" class="btn btn-sm">←</button>
+            <button id="btn-deriv-next" class="btn btn-opt btn-sm">Paso +</button>
+            <button id="btn-deriv-all" class="btn btn-sm">Todos</button>
+            <span id="deriv-progress" class="tag-violet" style="align-self:center; font-size:0.85rem;"></span>
+          </div>
+
+          <div id="deriv-steps-list" class="stepper-board"></div>
+
+          <div class="mt-1">
+            <label class="muted" for="test-deriv-x"><strong>Evaluar BMg en x:</strong></label>
+            <input id="test-deriv-x" type="number" value="43.2" min="1" max="119" step="0.1" />
+            <p id="test-deriv-out" class="tag-violet mt-1" style="font-family:var(--font-mono); font-size:0.86rem;"></p>
+          </div>
+        </div>
+
+        <div class="card card-accent-magenta">
+          <h2>Sin Extremo Libre → Lagrange</h2>
+          <div id="static-free-crit" class="math-display"></div>
+
+          <div class="btn-group mt-1">
+            <button id="btn-build-lagrange" class="btn btn-violet">⚡ Armar L(x, y, λ) y Sistema</button>
+          </div>
+
+          <div id="lagrange-result" class="lagrange-box" style="display:none;">
+            <h3>Función de Lagrange</h3>
+            <div id="lagrange-eq-main" class="math-display"></div>
+            <h3 class="mt-1">Condición de 1.er Orden</h3>
+            <div id="lagrange-eq-sys" class="math-display"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SISTEMA Y HESSIANO ==================== -->
+    <section class="turn-section" data-turn="3">
+      <div class="turn-header">
+        <div>
+          <span class="turn-pill">Sección 3 · Optimización</span>
+          <h1>Puntos Críticos y Criterio Hessiano</h1>
+        </div>
+      </div>
+
+      <div class="grid-aside">
+        <div class="card card-accent-opt">
+          <h2>Despeje Paso a Paso</h2>
+          <div class="btn-group">
+            <button id="btn-sys-prev" class="btn btn-sm">←</button>
+            <button id="btn-sys-next" class="btn btn-opt btn-sm">Paso +</button>
+            <button id="btn-sys-all" class="btn btn-sm">Todos</button>
+            <span id="sys-progress" class="tag-violet" style="align-self:center; font-size:0.85rem;"></span>
+          </div>
+          <div id="system-steps-list" class="stepper-board"></div>
+        </div>
+
+        <div class="card card-accent-y">
+          <h2>Matrices H y Hessiano Orlado H̄</h2>
+          <p class="muted">Haz clic en cualquier celda para ver su fórmula:</p>
+
+          <div class="grid-2 mt-1">
+            <div style="text-align:center;">
+              <h3>Matriz Hessiana H</h3>
+              <div class="matrix-grid matrix-2x2">
+                <button class="mat-cell" data-cell="bxx">Bxx<br>-0.02641</button>
+                <button class="mat-cell" data-cell="bxy">Bxy<br>0</button>
+                <button class="mat-cell" data-cell="bxy">Byx<br>0</button>
+                <button class="mat-cell" data-cell="byy">Byy<br>-0.01486</button>
+              </div>
+            </div>
+
+            <div style="text-align:center;">
+              <h3>Hessiano Orlado H̄</h3>
+              <div class="matrix-grid matrix-3x3">
+                <button class="mat-cell" data-cell="zero">0</button>
+                <button class="mat-cell" data-cell="gxy">1</button>
+                <button class="mat-cell" data-cell="gxy">1</button>
+                <button class="mat-cell" data-cell="gxy">1</button>
+                <button class="mat-cell" data-cell="bxx">-0.02641</button>
+                <button class="mat-cell" data-cell="bxy">0</button>
+                <button class="mat-cell" data-cell="gxy">1</button>
+                <button class="mat-cell" data-cell="bxy">0</button>
+                <button class="mat-cell" data-cell="byy">-0.01486</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector-detail">
+            <h3 id="matrix-detail-title"></h3>
+            <div id="matrix-detail-math" class="math-display"></div>
+          </div>
+
+          <div class="mt-1">
+            <div id="static-hessian-verdict" class="math-display"></div>
+            <div class="status-banner status-ok">✅ MÁXIMO GLOBAL RESTRINGIDO EN (43.2, 76.8)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. VISOR GEOGEBRA 3D Y SIMULADOR ==================== -->
+    <section class="turn-section" data-turn="4">
+      <div class="turn-header">
+        <div>
+          <span class="turn-pill">Sección 4 · Laboratorio Interactivo</span>
+          <h1>Vista GeoGebra 3D, Equilibrio Marginal y Precio Sombra</h1>
+        </div>
+      </div>
+
+      <div class="grid-ggb">
+        <!-- Panel lateral estilo Vista Algebraica de GeoGebra -->
+        <div class="card card-accent-violet">
+          <h2>Vista Algebraica &amp; Control</h2>
+
+          <div class="btn-group">
+            <button id="btn-sim-opt" class="btn btn-opt btn-sm">⚡ Óptimo</button>
+            <button id="btn-sim-50" class="btn btn-sm">50/50</button>
+            <button id="btn-sim-121" class="btn btn-emerald btn-sm">M = 121</button>
+          </div>
+
+          <div class="mt-1">
+            <label class="muted"><strong>Presupuesto M:</strong> <span id="sim-m-label" class="tag-opt">120</span></label>
+            <input id="sim-m" type="range" min="60" max="200" step="1" value="120" />
+          </div>
+
+          <div class="mt-1">
+            <label class="muted"><strong>x (Comercial):</strong> <span id="sim-x-label" class="tag-x">43.2</span></label>
+            <input id="sim-x" type="range" min="1" max="119" step="0.01" value="43.2" />
+            <div class="muted"><strong>y (Tecnología):</strong> <span id="sim-y-label" class="tag-y">76.8</span></div>
+          </div>
+
+          <div class="grid-2 mt-1">
+            <div class="kpi-card bg-opt">
+              <div class="kpi-title">B(x,y)</div>
+              <div id="kpi-b" class="kpi-val tag-opt">547.72</div>
+              <div id="kpi-b-diff" class="kpi-sub"></div>
+            </div>
+            <div class="kpi-card bg-v">
+              <div class="kpi-title">λ*(M)</div>
+              <div id="kpi-lam" class="kpi-val tag-violet">2.2822</div>
+              <div class="kpi-sub">25 / √M</div>
+            </div>
+            <div class="kpi-card bg-x">
+              <div class="kpi-title">BMg_x</div>
+              <div id="kpi-mx" class="kpi-val tag-x">2.2822</div>
+            </div>
+            <div class="kpi-card bg-y">
+              <div class="kpi-title">BMg_y</div>
+              <div id="kpi-my" class="kpi-val tag-y">2.2822</div>
+            </div>
+          </div>
+
+          <div id="eq-status" class="status-banner status-ok"></div>
+
+          <!-- Capas tipo GeoGebra 3D -->
+          <div class="ggb-algebra-list">
+            <label class="ggb-item">
+              <input id="ggb-chk-surface" type="checkbox" checked />
+              <span class="ggb-dot" style="background:#9333EA;"></span>
+              <span>f(x,y) = 30√x + 40√y</span>
+            </label>
+            <label class="ggb-item">
+              <input id="ggb-chk-constraintPlane" type="checkbox" checked />
+              <span class="ggb-dot" style="background:#06B6D4;"></span>
+              <span id="ggb-eq-plane">p: x + y = 120</span>
+            </label>
+            <label class="ggb-item">
+              <input id="ggb-chk-xyPlane" type="checkbox" checked />
+              <span class="ggb-dot" style="background:#94A3B8;"></span>
+              <span>Plano XY (z = 0)</span>
+            </label>
+            <label class="ggb-item">
+              <input id="ggb-chk-wireframe" type="checkbox" checked />
+              <span class="ggb-dot" style="background:#1E1B4B;"></span>
+              <span>Malla 3D</span>
+            </label>
+            <div class="ggb-item" style="cursor:default; background:#FFFBEB;">
+              <span class="ggb-dot" style="background:#F59E0B;"></span>
+              <strong id="ggb-eq-opt">P* = (43.2, 76.8, 547.72)</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visor Principal estilo GeoGebra 3D -->
+        <div class="ggb-shell">
+          <div class="ggb-toolbar">
+            <div class="btn-group" style="margin:0;">
+              <button class="btn btn-violet btn-sm" data-chart="geogebra3d">Vista 3D</button>
+              <button class="btn btn-sm" data-chart="contours2d">Curvas 2D</button>
+              <button class="btn btn-sm" data-chart="marginals">Marginales</button>
+              <button class="btn btn-sm" data-chart="sensitivity">Sensibilidad M</button>
+            </div>
+            <div id="ggb-cam-controls" class="btn-group" style="margin:0;">
+              <button class="btn btn-sm" data-cam="iso">Isométrica</button>
+              <button class="btn btn-sm" data-cam="top">Superior XY</button>
+              <button class="btn btn-sm" data-cam="side">Lateral</button>
+            </div>
+          </div>
+          <div id="plotly-chart" class="chart-container"></div>
+        </div>
+      </div>
+
+      <div class="card card-accent-x mt-15">
+        <h2>Escenarios Comparativos (Clic para simular)</h2>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>x</th>
+                <th>y</th>
+                <th>B(x,y)</th>
+                <th>BMg_x</th>
+                <th>BMg_y</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="scenario-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PROPUESTA Y CIERRE ==================== -->
+    <section class="turn-section" data-turn="5">
+      <div class="turn-header">
+        <div>
+          <span class="turn-pill">Sección 5 · Decisiones Gerenciales</span>
+          <h1>Propuesta Empresarial y Cierre</h1>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card card-accent-x">
+          <h2>Regla de Inversión 9 : 16</h2>
+          <div class="prop-bar">
+            <div class="prop-x">36% Comercial (43.2)</div>
+            <div class="prop-y">64% Tecnología (76.8)</div>
+          </div>
+
+          <div class="grid-2 mt-1">
+            <div class="kpi-card bg-x">
+              <div class="kpi-title">Aporte Comercial</div>
+              <div class="kpi-val tag-x">197.18</div>
+            </div>
+            <div class="kpi-card bg-y">
+              <div class="kpi-title">Aporte Tecnología</div>
+              <div class="kpi-val tag-y">350.54</div>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-1">
+            <div class="kpi-card bg-opt">
+              <div class="kpi-title">Ahorro vs 50/50</div>
+              <div class="kpi-val tag-opt">+5.50</div>
+            </div>
+            <div class="kpi-card bg-v">
+              <div class="kpi-title">Ahorro vs Solo Tec.</div>
+              <div class="kpi-val tag-violet">+109.54</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-accent-magenta">
+          <h2>Calculadora de Financiamiento (λ* = 2.2822)</h2>
+          <div class="grid-2">
+            <div>
+              <label class="muted" for="credit-cost"><strong>Costo unitario:</strong></label>
+              <input id="credit-cost" type="number" value="1.80" min="0.1" max="10" step="0.1" />
+            </div>
+            <div>
+              <label class="muted" for="credit-delta-m"><strong>Capital extra (ΔM):</strong></label>
+              <input id="credit-delta-m" type="number" value="1" min="1" max="80" step="1" />
+            </div>
+          </div>
+
+          <div class="grid-3 mt-1">
+            <div class="kpi-card bg-opt"><div class="kpi-title">Nuevo B*</div><div id="credit-new-b" class="kpi-val tag-opt">550.00</div></div>
+            <div class="kpi-card bg-y"><div class="kpi-title">ΔB</div><div id="credit-gain" class="kpi-val tag-y">+2.28</div></div>
+            <div class="kpi-card bg-x"><div class="kpi-title">Neto</div><div id="credit-net" class="kpi-val tag-x">+0.48</div></div>
+          </div>
+
+          <div id="credit-verdict" class="status-banner status-ok"></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-15">
+        <div class="card card-accent-y">
+          <h2>Conclusiones</h2>
+          <div class="pill-list">
+            <div class="pill-item"><span class="pill-num y">1</span> Óptimo: 43.2 comercial (36%) y 76.8 tecnología (64%) → B* = 547.72.</div>
+            <div class="pill-item"><span class="pill-num y">2</span> Hessiano (Δ &gt; 0) y Orlado (|H̄| &gt; 0) confirman máximo global.</div>
+            <div class="pill-item"><span class="pill-num y">3</span> Equimarginalidad exacta: BMg_x = BMg_y = λ* ≈ 2.2822.</div>
+            <div class="pill-item"><span class="pill-num y">4</span> El cálculo multivariable reemplaza la intuición por datos objetivos.</div>
+          </div>
+        </div>
+
+        <div class="card card-accent-opt">
+          <h2>Recomendaciones</h2>
+          <div class="pill-list">
+            <div class="pill-item"><span class="pill-num opt">1</span> Fijar la regla 9:16 (x* = 0.36M, y* = 0.64M) en futuros presupuestos.</div>
+            <div class="pill-item"><span class="pill-num opt">2</span> Financiar capital extra solo si su costo unitario es menor a 2.28.</div>
+            <div class="pill-item"><span class="pill-num opt">3</span> Capacitar a ventas en las herramientas tecnológicas adquiridas.</div>
+            <div class="pill-item"><span class="pill-num opt">4</span> Auditar trimestralmente los coeficientes 30 y 40 del modelo.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>
